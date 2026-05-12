@@ -1,0 +1,45 @@
+[project]
+name = "code-reviewer"
+version = "0.1.0"
+description = "Autonomous PR review agent using Claude via OpenRouter"
+license = { text = "MIT" }
+authors = [{ name = "skalkii" }]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "openai>=1.50",
+    "unidiff>=0.7.5",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "pyjwt[crypto]>=2.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.6",
+    "respx>=0.21",
+]
+
+[project.scripts]
+review = "app.cli:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [
+    "evals/test-repos",  # intentionally buggy fixtures — never lint or autofix
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app", "tools"]

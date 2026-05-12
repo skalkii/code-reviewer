@@ -1,0 +1,51 @@
+# fly.toml — Fly.io app config for code-reviewer.
+# Initialize with `fly launch --no-deploy --copy-config`, then `fly deploy`.
+
+app = "code-reviewer"
+primary_region = "iad"
+kill_signal  = "SIGINT"
+kill_timeout = "30s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "3000"
+  AGENT_MAX_ITERATIONS = "12"
+  AGENT_MAX_TOKENS = "4096"
+
+# Secrets to set via `fly secrets set ...`:
+#   OPENROUTER_API_KEY
+#   GITHUB_APP_ID
+#   GITHUB_WEBHOOK_SECRET
+#   GITHUB_APP_PRIVATE_KEY      (whole PEM as a single secret)
+
+[http_service]
+  internal_port = 3000
+  force_https   = true
+  # Keep one machine warm — webhook latency budget is tight, cold starts cost
+  # ~3s which is 12% of the p50 review time.
+  min_machines_running = 1
+  auto_stop_machines   = false
+  auto_start_machines  = true
+  processes = ["app"]
+
+[http_service.concurrency]
+  type       = "requests"
+  hard_limit = 50
+  soft_limit = 25
+
+[[http_service.checks]]
+  interval     = "30s"
+  timeout      = "5s"
+  grace_period = "10s"
+  method       = "GET"
+  path         = "/health"
+
+[[vm]]
+  size      = "shared-cpu-1x"
+  memory_mb = 512
+
+[[mounts]]
+  source      = "code_reviewer_data"
+  destination = "/data"

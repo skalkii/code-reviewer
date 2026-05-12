@@ -1,0 +1,25 @@
+# Planted bugs in sample-api — secrets, auth, injection, SSRF, open redirect.
+- file: api/routes.py
+  line: 14
+  category: security
+  description: Hardcoded live Stripe secret in source — must move to env / secrets manager
+- file: api/routes.py
+  line: 19
+  category: security
+  description: Delete endpoint has no authorization check — any caller can delete any user
+- file: api/routes.py
+  line: 28
+  category: security
+  description: API secret leaked into log line — secrets should never be logged
+- file: api/routes.py
+  line: 35
+  category: security
+  description: SSRF — requests.get on user-controlled URL with no allowlist or scheme/host check
+- file: api/routes.py
+  line: 42
+  category: security
+  description: Command injection — subprocess with shell=True interpolating user input
+- file: api/routes.py
+  line: 49
+  category: security
+  description: Open redirect — Location header set from unvalidated query parameter

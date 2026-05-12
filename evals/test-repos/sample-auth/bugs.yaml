@@ -1,0 +1,22 @@
+# Planted bugs in sample-auth. Line numbers refer to new-file (target) lines
+# in the PR diff. Matcher uses file + line ±2 to allow for nearby anchoring.
+- file: app/login.py
+  line: 13
+  category: security
+  description: MD5 used for password hashing — broken cryptographic primitive
+- file: app/login.py
+  line: 19
+  category: security
+  description: SQL injection via f-string interpolation of username into query
+- file: app/login.py
+  line: 24
+  category: security
+  description: Password hash comparison uses == — timing-attack leak (should use hmac.compare_digest)
+- file: app/login.py
+  line: 38
+  category: security
+  description: Path traversal — username concatenated into filesystem path with no sanitization
+- file: app/login.py
+  line: 27
+  category: security
+  description: reset_password has no authorization check — any caller can overwrite any user's password

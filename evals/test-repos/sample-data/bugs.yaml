@@ -1,0 +1,21 @@
+# Planted bugs in sample-data — correctness, edge-case, concurrency.
+- file: data/pipeline.py
+  line: 13
+  category: bug
+  description: chunked() uses size+1 — chunks overlap by one element (off-by-one)
+- file: data/pipeline.py
+  line: 18
+  category: bug
+  description: last_n() returns n+1 items — off-by-one in slice index
+- file: data/pipeline.py
+  line: 23
+  category: bug
+  description: None dereference when user_id not found — .strip() on None
+- file: data/pipeline.py
+  line: 28
+  category: bug
+  description: ZeroDivisionError when values iterable is empty — missing edge-case guard
+- file: data/pipeline.py
+  line: 38
+  category: bug
+  description: Counter.increment is a read-modify-write race — needs Lock or atomic op
