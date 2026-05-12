@@ -10,7 +10,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 
-from app.agent import review_pr
+from app.escalation import review_pr_with_escalation
 from app.github import GitHubClient, PRRef
 
 load_dotenv()
@@ -52,18 +52,19 @@ def _run_review(payload: dict) -> None:
         base_sha=pr_data["base"]["sha"],
     )
     try:
-        result = review_pr(gh, pr)
+        result, decision = review_pr_with_escalation(gh, pr)
         log.info(
-            "review done pr=%s/%s#%d comments=%d iters=%d",
-            pr.owner, pr.repo, pr.number, len(result.comments), result.iterations,
+            "review done pr=%s/%s#%d comments=%d iters=%d security_pass=%s",
+            pr.owner, pr.repo, pr.number,
+            len(result.comments), result.iterations,
+            "yes" if decision.triggered else "no",
         )
         if result.comments:
             gh_comments = [c.to_github_comment() for c in result.comments]
-            gh.post_review(
-                pr,
-                gh_comments,
-                body=f"Automated review — {len(gh_comments)} comment(s).",
-            )
+            body = f"Automated review — {len(gh_comments)} comment(s)."
+            if decision.triggered:
+                body += " Security pass ran on this diff."
+            gh.post_review(pr, gh_comments, body=body)
     finally:
         gh.close()
         if gh is not base:

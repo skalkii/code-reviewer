@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from dotenv import load_dotenv
 
 from app.agent import review_pr
+from app.escalation import review_pr_with_escalation
 from app.github import GitHubClient, parse_pr_url
 
 SEVERITY_ORDER = {"blocker": 0, "major": 1, "minor": 2, "nit": 3}
@@ -25,13 +26,21 @@ def _setup_logging(verbose: bool) -> None:
     )
 
 
-def _print_findings(result) -> None:
+def _print_findings(result, decision=None) -> None:
     sorted_comments = sorted(
         result.comments, key=lambda c: (SEVERITY_ORDER.get(c.severity, 9), c.path, c.line)
     )
     print(f"\n=== Review: {len(sorted_comments)} comment(s) ===")
     print(f"iterations={result.iterations} tool_calls={result.tool_calls} "
-          f"skipped_paths={len(result.skipped_paths)}\n")
+          f"skipped_paths={len(result.skipped_paths)}")
+    if decision is not None:
+        if decision.triggered:
+            print(f"security pass: ON ({len(decision.reasons)} trigger(s))")
+            for r in decision.reasons[:5]:
+                print(f"  · {r}")
+        else:
+            print("security pass: OFF (no sensitive paths/patterns)")
+    print()
     if not sorted_comments:
         print("(no issues found)")
         return
@@ -54,6 +63,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Post review back to GitHub (requires GITHUB_TOKEN with write access).",
     )
     parser.add_argument("--model", help="Override OPENROUTER_MODEL")
+    parser.add_argument(
+        "--no-escalate",
+        action="store_true",
+        help="Disable the security-reviewer second pass for sensitive diffs",
+    )
+    parser.add_argument(
+        "--security-model",
+        help="Model for the security second pass (defaults to OPENROUTER_SECURITY_MODEL)",
+    )
     parser.add_argument("--max-iterations", type=int, default=None)
     parser.add_argument("--verbose", "-v", action="store_true")
     args = parser.parse_args(argv)
@@ -71,8 +89,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     with GitHubClient.from_env() as gh:
-        result = review_pr(gh, pr, model=args.model, max_iterations=args.max_iterations)
-        _print_findings(result)
+        if args.no_escalate:
+            result = review_pr(
+                gh, pr, model=args.model, max_iterations=args.max_iterations
+            )
+            decision = None
+        else:
+            result, decision = review_pr_with_escalation(
+                gh, pr,
+                base_model=args.model,
+                security_model=args.security_model,
+                max_iterations=args.max_iterations,
+            )
+        _print_findings(result, decision)
 
         if args.post:
             if not result.comments:

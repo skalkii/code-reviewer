@@ -9,9 +9,14 @@ use to fetch related files for context, then posts inline review comments on bug
 security issues, missing tests, and edge cases.
 
 ## What makes it different
-Most PR review bots only see the diff in isolation. This one calls `read_file`,
-`search_repo`, and `list_directory` to fetch the surrounding function, callers,
-and related tests before commenting. False-positive rate drops sharply.
+- **Tool-using agent, not RAG.** Calls `read_file`, `search_repo`, and
+  `list_directory` to fetch the surrounding function, callers, and related
+  tests before commenting. False-positive rate drops sharply.
+- **Two-pass review for sensitive diffs.** When the diff touches auth, payments,
+  deserialization, or any of ~30 known-dangerous patterns (`pickle.loads`,
+  `shell=True`, `hashlib.md5`, hardcoded keys, etc.), a second pass runs with a
+  stricter security persona and optionally a stronger model — controlled by
+  `OPENROUTER_SECURITY_MODEL`. Findings are deduplicated before posting.
 
 ## Architecture
 
