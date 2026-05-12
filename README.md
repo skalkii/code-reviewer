@@ -13,7 +13,12 @@ Most PR review bots only see the diff in isolation. This one calls `read_file`,
 `search_repo`, and `list_directory` to fetch the surrounding function, callers,
 and related tests before commenting. False-positive rate drops sharply.
 
-## Architecture (top level)
+## Architecture
+
+![component diagram](assets/architecture-components.png)
+
+<details>
+<summary>Source (mermaid)</summary>
 
 ```mermaid
 flowchart LR
@@ -25,10 +30,12 @@ flowchart LR
     AG --> GH
     AG -->|inline review comments| PR
 ```
+</details>
 
 Full component, webhook-sequence, and agent-loop diagrams in
 [`docs/architecture.md`](docs/architecture.md). Architecture rationale (Sonnet vs
-Opus, tool use vs RAG, etc.) in [`DECISIONS.md`](DECISIONS.md).
+Opus, tool use vs RAG, etc.) in [`DECISIONS.md`](DECISIONS.md). Regenerate
+diagrams from source with `./scripts/render-diagrams.sh`.
 
 ## Stack
 - Python 3.11+, FastAPI webhook server
