@@ -38,11 +38,18 @@ jobs:
       - name: Ruff
         run: uv run ruff check .
 
-      - name: Pytest (offline only)
+      - name: Pytest + coverage (offline only)
         env:
           # Keep CI offline — live LLM evals are skipped without OPENROUTER_API_KEY
           OPENROUTER_API_KEY: ""
-        run: uv run pytest tests/ evals/ -v
+        run: uv run pytest --cov --cov-report=xml --cov-report=term-missing
+
+      - name: Upload coverage XML
+        if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
 
   docker:
     runs-on: ubuntu-latest

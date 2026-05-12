@@ -1,6 +1,7 @@
 # code-reviewer
 
 [![test](https://github.com/skalkii/code-reviewer/actions/workflows/test.yml/badge.svg)](https://github.com/skalkii/code-reviewer/actions/workflows/test.yml)
+[![coverage](https://img.shields.io/badge/coverage-88%25-brightgreen.svg)](.)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](pyproject.toml)
 

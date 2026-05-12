@@ -12,6 +12,10 @@ dev: install  ## Run the webhook server with autoreload
 test:  ## Run the full offline test suite
 	uv run pytest tests/ evals/ -v
 
+cov:  ## Run tests with coverage (HTML + terminal)
+	uv run pytest --cov --cov-report=term-missing --cov-report=html
+	@echo "open htmlcov/index.html"
+
 lint:  ## Ruff lint
 	uv run ruff check .
 
